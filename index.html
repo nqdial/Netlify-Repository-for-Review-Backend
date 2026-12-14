@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VolunteerHub — Service & Community Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Official Netlify Identity Widget for Log In / Sign Up -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-content">
+      <div class="brand">
+        <span class="logo">VolunteerHub</span>
+        <span class="tagline">School & Community Service</span>
+      </div>
+
+      <!-- Page Navigation Buttons -->
+      <div class="nav-links">
+        <button class="nav-btn active" data-page="home">Home</button>
+        <button class="nav-btn" data-page="analytics">Analytics</button>
+        <button class="nav-btn" data-page="reviews">Reviews</button>
+      </div>
+
+      <!-- Account Login / Sign Up Controls -->
+      <div class="auth-controls">
+        <span id="user-badge" class="user-badge hidden"></span>
+        <button id="login-btn" class="btn auth-btn">Log In / Sign Up</button>
+        <button id="logout-btn" class="btn auth-btn outline hidden">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="status-message" class="status hidden"></div>
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <div id="page-home" class="page-view">
+      <div class="grid">
+        <section class="card">
+          <h2>1. Register Volunteer</h2>
+          <label for="vol-name">Full Name or Initials</label>
+          <input type="text" id="vol-name" placeholder="e.g., Jordan M." />
+
+          <label for="vol-skill">Primary Skill / Interest</label>
+          <input type="text" id="vol-skill" placeholder="e.g., Tutoring, Gardening, Tech" />
+
+          <button id="add-vol-btn" class="btn primary">Add Volunteer</button>
+
+          <h3>Active Volunteers (<span id="vol-count">0</span>)</h3>
+          <ul id="volunteer-list" class="item-list"></ul>
+        </section>
+
+        <section class="card">
+          <h2>2. Sign Up for a Shift</h2>
+          <label for="select-volunteer">Choose Volunteer</label>
+          <select id="select-volunteer"></select>
+
+          <label for="select-opportunity">Choose Opportunity</label>
+          <select id="select-opportunity"></select>
+
+          <button id="signup-btn" class="btn success">Confirm Sign-Up</button>
+
+          <hr class="divider" />
+
+          <h3>Create New Opportunity</h3>
+          <label for="opp-title">Event Title</label>
+          <input type="text" id="opp-title" placeholder="e.g., Weekend Food Drive" />
+
+          <div class="row">
+            <div>
+              <label for="opp-skill">Skill Needed</label>
+              <input type="text" id="opp-skill" placeholder="e.g., Teamwork" />
+            </div>
+            <div>
+              <label for="opp-spots">Total Spots</label>
+              <input type="number" id="opp-spots" min="1" max="50" value="5" />
+            </div>
+          </div>
+
+          <button id="add-opp-btn" class="btn secondary full">Post Opportunity</button>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Service Opportunities (<span id="opp-count">0</span>)</h2>
+          <div class="controls">
+            <input type="text" id="search-input" placeholder="Search by title or skill..." />
+            <button id="reset-data-btn" class="btn danger-outline">Reset Demo Data</button>
+          </div>
+        </div>
+        <div id="opportunities-board" class="opp-grid"></div>
+      </section>
+    </div>
+
+    <!-- ==================== PAGE 2: ANALYTICS ==================== -->
+    <div id="page-analytics" class="page-view hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Registered Volunteers</span>
+          <span id="stat-volunteers" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Service Opportunities</span>
+          <span id="stat-opportunities" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Filled Spots / Total</span>
+          <span id="stat-spots" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Community Reviews</span>
+          <span id="stat-reviews" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Opportunities by Skill Category</h2>
+          <p class="muted">Breakdown of available service shifts across skill areas.</p>
+          <div id="skill-bars" class="bar-chart"></div>
+        </section>
+
+        <section class="card">
+          <h2>Top Active Shifts</h2>
+          <p class="muted">Opportunities with the most volunteer sign-ups.</p>
+          <ul id="top-shifts-list" class="item-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 3: REVIEWS ==================== -->
+    <div id="page-reviews" class="page-view hidden">
+      <div class="grid">
+        <section class="card">
+          <h2>Leave a Volunteer Review</h2>
+
+          <!-- Shown when logged OUT -->
+          <div id="review-locked" class="auth-gate">
+            <p><strong>Account Required:</strong> Please log in or create a free account to post a review.</p>
+            <button id="gate-login-btn" class="btn primary">Log In / Create Account</button>
+          </div>
+
+          <!-- Shown when logged IN -->
+          <form id="review-form" class="hidden">
+            <p class="signed-in-note">Posting as <strong id="reviewer-identity"></strong></p>
+
+            <label for="review-opp">Service Opportunity</label>
+            <select id="review-opp"></select>
+
+            <label for="review-rating">Rating</label>
+            <select id="review-rating">
+              <option value="5">★★★★★ (5/5 - Amazing)</option>
+              <option value="4">★★★★☆ (4/5 - Great)</option>
+              <option value="3">★★★☆☆ (3/5 - Good)</option>
+              <option value="2">★★☆☆☆ (2/5 - Fair)</option>
+              <option value="1">★☆☆☆☆ (1/5 - Needs Improvement)</option>
+            </select>
+
+            <label for="review-text">Your Experience</label>
+            <textarea id="review-text" rows="4" placeholder="Share what you did and how the shift went..."></textarea>
+
+            <button type="submit" id="submit-review-btn" class="btn success">Submit Review</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Saved Community Reviews</h2>
+            <button id="reload-reviews-btn" class="btn secondary">Refresh</button>
+          </div>
+          <p class="muted">Reviews are stored on Netlify so they remain visible after refreshing.</p>
+          <div id="reviews-list" class="reviews-feed"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>VolunteerHub • Connected to Netlify Identity & Netlify Blobs</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
